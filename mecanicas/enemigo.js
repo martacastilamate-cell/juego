@@ -24,7 +24,7 @@ Juego.registrarElemento("E", {
       e.dir = -e.dir; // da la vuelta
     } else {
       e.x = siguiente;
-      e.paso += dt * 8;
+      if (!J.opciones.reducirMovimiento) e.paso += dt * 8; // con poco movimiento no hay patitas ni botes
     }
   },
 
@@ -35,7 +35,7 @@ Juego.registrarElemento("E", {
       e.viva = false;
       J.saltar(J.ajustes.salto * 0.7); // rebote
       J.sonido("golpe");
-      J.particulas(e.x + e.w / 2, e.y + 8, "#8E3B9E", 14);
+      J.particulas(e.x + e.w / 2, e.y + 8, "#6A1F80", 14);
     } else {
       J.morir();
     }
@@ -57,11 +57,11 @@ Juego.registrarElemento("E", {
     }
 
     // Cuerpo
-    ctx.fillStyle = "#8E3B9E";
+    ctx.fillStyle = "#6A1F80";
     ctx.beginPath();
     ctx.roundRect(e.x, e.y + 6 - bote, e.w, e.h - 6 + bote, 8);
     ctx.fill();
-    ctx.strokeStyle = "#FFFFFF";
+    ctx.strokeStyle = "#1B1030"; // contorno oscuro: se ve sobre cualquier fondo
     ctx.lineWidth = 2;
     ctx.stroke();
 

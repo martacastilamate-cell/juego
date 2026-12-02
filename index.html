@@ -8,36 +8,59 @@
   </head>
   <body>
     <main class="marco">
-      <canvas id="lienzo" width="960" height="540" tabindex="0" aria-label="Pantalla del juego"></canvas>
+      <canvas
+        id="lienzo"
+        width="960"
+        height="540"
+        tabindex="0"
+        role="img"
+        aria-label="Pantalla del juego. Muévete con las flechas o A y D, salta con la barra espaciadora."
+      ></canvas>
+
+      <!-- Avisos para lectores de pantalla (no se ven) -->
+      <div id="anuncios" class="solo-lectores" role="status" aria-live="polite" aria-atomic="true"></div>
 
       <div id="hud" class="hud" hidden>
-        <span>🗺️ <b id="hud-nivel"></b></span>
-        <span>🪙 <b id="hud-monedas">0</b></span>
-        <span>💀 <b id="hud-muertes">0</b></span>
-        <span>⏱️ <b id="hud-tiempo">0:00</b></span>
+        <span><span aria-hidden="true">🗺️</span> <span class="solo-lectores">Nivel:</span> <b id="hud-nivel"></b></span>
+        <span><span aria-hidden="true">🪙</span> <span class="solo-lectores">Monedas:</span> <b id="hud-monedas">0</b></span>
+        <span><span aria-hidden="true">💀</span> <span class="solo-lectores">Caídas:</span> <b id="hud-muertes">0</b></span>
+        <span><span aria-hidden="true">⏱️</span> <span class="solo-lectores">Tiempo:</span> <b id="hud-tiempo">0:00</b></span>
       </div>
 
-      <section id="pantalla-titulo" class="pantalla">
-        <h1>Brinco</h1>
+      <section id="pantalla-titulo" class="pantalla" role="dialog" aria-labelledby="titulo-juego">
+        <h1 id="titulo-juego">Brinco</h1>
         <p class="lema">El plataformas que ha construido toda la clase</p>
         <p class="niveles">Niveles: <span id="lista-niveles"></span></p>
         <button type="button" id="boton-empezar">Jugar</button>
-        <p class="ayuda">← → o A D para moverte · Espacio para saltar · R para reintentar · Esc para pausar</p>
+        <fieldset class="opciones">
+          <legend>Opciones de accesibilidad</legend>
+          <label><input type="checkbox" data-opcion="reducirMovimiento" /> Reducir el movimiento</label>
+          <label><input type="checkbox" data-opcion="lento" /> Juego más lento</label>
+          <label><input type="checkbox" data-opcion="textoGrande" /> Texto grande</label>
+        </fieldset>
+        <p class="ayuda">← → o A D para moverte · Espacio, W o ↑ para saltar · R para reintentar · Esc o P para pausar</p>
       </section>
 
-      <section id="pantalla-pausa" class="pantalla" hidden>
-        <h2>Pausa</h2>
+      <section id="pantalla-pausa" class="pantalla" role="dialog" aria-labelledby="titulo-pausa" hidden>
+        <h2 id="titulo-pausa">Pausa</h2>
         <button type="button" id="boton-continuar">Seguir jugando</button>
+        <button type="button" id="boton-saltar" class="secundario">Saltar este nivel</button>
+        <fieldset class="opciones">
+          <legend>Opciones de accesibilidad</legend>
+          <label><input type="checkbox" data-opcion="reducirMovimiento" /> Reducir el movimiento</label>
+          <label><input type="checkbox" data-opcion="lento" /> Juego más lento</label>
+          <label><input type="checkbox" data-opcion="textoGrande" /> Texto grande</label>
+        </fieldset>
       </section>
 
-      <section id="pantalla-nivel" class="pantalla" hidden>
-        <h2>¡<span id="nivel-superado-nombre"></span> superado!</h2>
+      <section id="pantalla-nivel" class="pantalla" role="dialog" aria-labelledby="titulo-nivel" hidden>
+        <h2 id="titulo-nivel">¡<span id="nivel-superado-nombre"></span> superado!</h2>
         <p>Siguiente: <b id="nivel-siguiente-nombre"></b></p>
         <button type="button" id="boton-siguiente">Siguiente nivel</button>
       </section>
 
-      <section id="pantalla-fin" class="pantalla" hidden>
-        <h2>¡Lo has terminado todo!</h2>
+      <section id="pantalla-fin" class="pantalla" role="dialog" aria-labelledby="titulo-fin" hidden>
+        <h2 id="titulo-fin">¡Lo has terminado todo!</h2>
         <p id="fin-resumen"></p>
         <button type="button" id="boton-otra">Otra vez</button>
       </section>

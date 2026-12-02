@@ -50,6 +50,12 @@
       coyote: 0.1, // segundos para saltar después de dejar el suelo
       memoriaSalto: 0.12, // segundos que se recuerda una pulsación de salto
     },
+    // Opciones de accesibilidad (las cambia la jugadora en la pantalla de título o en la pausa)
+    opciones: {
+      reducirMovimiento: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      lento: false,
+      textoGrande: false,
+    },
     estado: "titulo", // titulo · jugando · pausa · nivelSuperado · fin
     nivelActual: 0,
     monedas: 0,
@@ -79,6 +85,14 @@
 
   Juego.emitir = function (evento, datos) {
     (Juego.oyentes[evento] || []).forEach((fn) => fn(datos));
+  };
+
+  // --- Avisos para lectores de pantalla ----------------------------------------
+
+  Juego.anunciar = function (texto) {
+    const caja = document.getElementById("anuncios");
+    caja.textContent = "";
+    setTimeout(() => (caja.textContent = texto), 50); // vaciar antes asegura que se vuelva a leer
   };
 
   // --- Sonido (sin archivos: se fabrica con el navegador) -----------------
@@ -115,6 +129,7 @@
 
   const particulas = [];
   Juego.particulas = function (x, y, color, cantidad = 12) {
+    if (Juego.opciones.reducirMovimiento) return;
     for (let i = 0; i < cantidad; i++) {
       const a = Math.random() * Math.PI * 2;
       const v = 80 + Math.random() * 220;
@@ -164,6 +179,7 @@
     Juego.estado = "jugando";
     actualizarPantallas();
     Juego.emitir("nivel", nivel);
+    Juego.anunciar(`Nivel ${indice + 1}: ${nivel.nombre}.`);
   }
   Juego.cargarNivel = cargarNivel;
 
@@ -197,6 +213,7 @@
     Juego.emitir("muerte", j);
     reaparecer();
     actualizarHud();
+    Juego.anunciar(`Has perdido. Caídas: ${Juego.muertes}. Vuelves al último punto de control.`);
   };
 
   Juego.ganar = function () {
@@ -205,6 +222,11 @@
     Juego.emitir("meta", Juego.niveles[Juego.nivelActual]);
     Juego.estado = Juego.nivelActual + 1 < Juego.niveles.length ? "nivelSuperado" : "fin";
     actualizarPantallas();
+    Juego.anunciar(
+      Juego.estado === "fin"
+        ? "¡Lo has terminado todo!"
+        : `Nivel superado. Siguiente: ${Juego.niveles[Juego.nivelActual + 1].nombre}.`
+    );
   };
 
   Juego.sumarMonedas = function (n = 1) {
@@ -343,7 +365,7 @@
   function bucle(ahora) {
     const dt = Math.min(0.033, (ahora - ultimo) / 1000);
     ultimo = ahora;
-    if (Juego.estado === "jugando") actualizar(dt);
+    if (Juego.estado === "jugando") actualizar(Juego.opciones.lento ? dt * 0.6 : dt);
     actualizarParticulas(dt);
     dibujar(ahora / 1000);
     requestAnimationFrame(bucle);
@@ -372,8 +394,9 @@
     const altoMapa = Juego.mapa.length * T;
     const objetivoX = Math.max(0, Math.min(anchoMapa - ANCHO, j.x - ANCHO * 0.4));
     const objetivoY = Math.max(0, Math.min(altoMapa - ALTO, j.y - ALTO * 0.55));
-    Juego.camara.x += (objetivoX - Juego.camara.x) * Math.min(1, dt * 6);
-    Juego.camara.y += (objetivoY - Juego.camara.y) * Math.min(1, dt * 6);
+    const suavidad = Juego.opciones.reducirMovimiento ? 1 : Math.min(1, dt * 6); // sin vaivén si se reduce el movimiento
+    Juego.camara.x += (objetivoX - Juego.camara.x) * suavidad;
+    Juego.camara.y += (objetivoY - Juego.camara.y) * suavidad;
     if (Math.floor(Juego.tiempo * 10) % 2 === 0) actualizarHud();
   }
 
@@ -392,6 +415,8 @@
 
   function dibujar(t) {
     const tema = Juego.tema;
+    const quieto = Juego.opciones.reducirMovimiento;
+    if (quieto) t = 0; // las animaciones de las cosas (monedas que giran, bandera…) se quedan quietas
     const cielo = ctx.createLinearGradient(0, 0, 0, ALTO);
     cielo.addColorStop(0, tema.cielo[0]);
     cielo.addColorStop(1, tema.cielo[1]);
@@ -400,6 +425,7 @@
 
     // Montes al fondo, que se mueven más despacio (paralaje)
     [0.2, 0.45].forEach((lento, i) => {
+      if (quieto) lento = 0; // sin paralaje
       ctx.fillStyle = tema.montes[i];
       ctx.beginPath();
       ctx.moveTo(0, ALTO);
@@ -472,8 +498,9 @@
     if (!j) return;
     const cx = j.x + j.w / 2;
     const base = j.y + j.h;
-    const ancho = j.w * (2 - j.estira) * 1.1;
-    const alto = j.h * j.estira;
+    const estira = Juego.opciones.reducirMovimiento ? 1 : j.estira;
+    const ancho = j.w * (2 - estira) * 1.1;
+    const alto = j.h * estira;
     ctx.fillStyle = "rgba(0,0,0,0.15)";
     ctx.beginPath();
     ctx.ellipse(cx, base + 2, ancho / 2, 4, 0, 0, Math.PI * 2);
@@ -482,6 +509,9 @@
     ctx.beginPath();
     ctx.roundRect(cx - ancho / 2, base - alto, ancho, alto, 10);
     ctx.fill();
+    ctx.strokeStyle = "#FFFFFF"; // contorno claro: se distingue sobre fondos oscuros
+    ctx.lineWidth = 2;
+    ctx.stroke();
     // Ojos que miran hacia donde corre
     const ojoY = base - alto * 0.68;
     [-5, 5].forEach((dx) => {
@@ -528,6 +558,7 @@
     }
     const visible = document.querySelector(".pantalla:not([hidden]) button");
     if (visible) visible.focus();
+    else if (Juego.estado === "jugando") lienzo.focus();
     actualizarHud();
   }
 
@@ -543,6 +574,7 @@
       if (e.code === "Escape" || e.code === "KeyP") {
         Juego.estado = "pausa";
         actualizarPantallas();
+        Juego.anunciar("Juego en pausa.");
       }
     } else if (Juego.estado === "pausa" && (e.code === "Escape" || e.code === "KeyP")) {
       Juego.continuar();
@@ -567,12 +599,37 @@
     lienzo.focus();
   };
 
+  // Saltarse el nivel actual (ajuste de dificultad)
+  Juego.saltarNivel = function () {
+    Juego.estado = "jugando";
+    Juego.ganar();
+  };
+
+  // Casillas de las opciones: están en el título y en la pausa y se mantienen iguales
+  function aplicarOpciones() {
+    const o = Juego.opciones;
+    document.body.classList.toggle("texto-grande", o.textoGrande);
+    document.body.classList.toggle("poco-movimiento", o.reducirMovimiento);
+    document.querySelectorAll("[data-opcion]").forEach((c) => (c.checked = !!o[c.dataset.opcion]));
+  }
+  function iniciarOpciones() {
+    document.querySelectorAll("[data-opcion]").forEach((c) =>
+      c.addEventListener("change", () => {
+        Juego.opciones[c.dataset.opcion] = c.checked;
+        aplicarOpciones();
+      })
+    );
+    aplicarOpciones();
+  }
+
   Juego.arrancar = function () {
     document.getElementById("boton-empezar").addEventListener("click", Juego.empezar);
     document.getElementById("boton-siguiente").addEventListener("click", Juego.siguienteNivel);
     document.getElementById("boton-continuar").addEventListener("click", Juego.continuar);
     document.getElementById("boton-otra").addEventListener("click", Juego.empezar);
     document.getElementById("lista-niveles").textContent = Juego.niveles.map((n) => n.nombre).join(" · ");
+    document.getElementById("boton-saltar").addEventListener("click", Juego.saltarNivel);
+    iniciarOpciones();
     if (Juego.niveles.length && location.hash.startsWith("#nivel=")) {
       cargarNivel(Math.min(Juego.niveles.length - 1, parseInt(location.hash.slice(7), 10) - 1));
     } else {

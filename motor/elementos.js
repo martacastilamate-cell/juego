@@ -27,6 +27,9 @@ Juego.registrarElemento("o", {
     ctx.beginPath();
     ctx.ellipse(0, 0, 8 * giro + 1, 10, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = "#5A3A00"; // contorno oscuro para que se vea sobre fondos claros
+    ctx.lineWidth = 2;
+    ctx.stroke();
     ctx.fillStyle = "#E0A800";
     ctx.beginPath();
     ctx.ellipse(0, 0, 4 * giro + 0.5, 6, 0, 0, Math.PI * 2);
@@ -48,6 +51,9 @@ Juego.registrarElemento("^", {
       ctx.lineTo(p.x + 2.3 + i * 10.6, p.y);
       ctx.lineTo(p.x + 7.6 + i * 10.6, p.y + 16);
       ctx.fill();
+      ctx.strokeStyle = "#1B1F3B"; // contorno oscuro
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
   },
 });
