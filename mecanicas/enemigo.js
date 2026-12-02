@@ -9,8 +9,23 @@
  * Se reconoce por la forma (cuerpo con pinchitos y cejas enfadadas),
  * no solo por el color.
  */
+// Al perder, los enemigos vuelven a su sitio y la jugadora tiene un segundo de
+// margen. Sin esto, un enemigo que esperase en el punto de inicio la mataría
+// una y otra vez.
+let graciaHasta = 0;
+Juego.al("muerte", () => {
+  graciaHasta = Juego.tiempo + 1;
+  Juego.cosas.forEach((c) => {
+    if (c.tipo === "E" && c.viva) {
+      c.x = c.origen;
+      c.dir = -1;
+    }
+  });
+});
+Juego.al("nivel", () => (graciaHasta = 0));
+
 Juego.registrarElemento("E", {
-  crear: (x, y) => ({ x: x + 3, y: y + 8, w: 26, h: 24, dir: -1, vel: 55, paso: 0 }),
+  crear: (x, y) => ({ x: x + 3, y: y + 8, w: 26, h: 24, dir: -1, vel: 55, paso: 0, origen: x + 3 }),
 
   actualizar(e, dt, J) {
     const T = J.T;
@@ -31,6 +46,7 @@ Juego.registrarElemento("E", {
   tocar(e, jugadora, J) {
     const pies = jugadora.y + jugadora.h;
     const caeEncima = jugadora.vy > 0 && pies <= e.y + 14;
+    if (!caeEncima && J.tiempo < graciaHasta) return; // acaba de reaparecer: un segundo de margen
     if (caeEncima) {
       e.viva = false;
       J.saltar(J.ajustes.salto * 0.7); // rebote
