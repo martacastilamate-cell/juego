@@ -6,12 +6,12 @@
 Juego.registrarNivel({
   nombre: "El bosque",
   tema: {
-    cielo: ["#2F6B4F", "#BFE3B4"],
-    montes: ["#3E8A5C", "#2C6E48"],
-    tierra: "#5A3E2B",
-    hierba: "#3FA34D",
-    madera: "#A9744F",
-    jugadora: "#FF5A5F",
+    cielo: ["#E7B3D6", "#FBE3F3"], // rosa
+    montes: ["#D2A9E6", "#C08FDB"], // malva
+    tierra: "#5B2A6E",
+    hierba: "#C93E8C",
+    madera: "#8A4B7A",
+    jugadora: "#2A1B5E", // oscura: se ve bien sobre el rosa (contraste mínimo 4,4:1)
   },
   mapa: [
     "................................................................................",
